@@ -1,0 +1,49 @@
+wangxu@ubuntu:~/ics2017/nexus-am/apps/microbench$ make ARCH=x86-nemu run
+Building microbench [x86-nemu]
+make[1]: Entering directory '/home/wangxu/ics2017/nexus-am'
+make[2]: Entering directory '/home/wangxu/ics2017/nexus-am/am'
+Building am [x86-nemu]
+make[2]: Nothing to be done for 'archive'.
+make[2]: Leaving directory '/home/wangxu/ics2017/nexus-am/am'
+make[1]: Leaving directory '/home/wangxu/ics2017/nexus-am'
+make[1]: Entering directory '/home/wangxu/ics2017/nexus-am/libs/klib'
+Building klib [x86-nemu]
+make[1]: Nothing to be done for 'archive'.
+make[1]: Leaving directory '/home/wangxu/ics2017/nexus-am/libs/klib'
+make[1]: Entering directory '/home/wangxu/ics2017/nemu'
+./build/nemu -l /home/wangxu/ics2017/nexus-am/apps/microbench/build/nemu-log.txt /home/wangxu/ics2017/nexus-am/apps/microbench/build/microbench-x86-nemu.bin
+[src/monitor/monitor.c,69,load_img] The image is /home/wangxu/ics2017/nexus-am/apps/microbench/build/microbench-x86-nemu.bin
+Welcome to NEMU!
+[src/monitor/monitor.c,34,welcome] Build time: 11:42:54, Jun  8 2026
+For help, type "help"
+(nemu) c
+[qsort] Quick sort: * Passed.
+  min time: 534 ms [1033]
+[queen] Queen placement: * Passed.
+  min time: 772 ms [668]
+[bf] Brainf**k interpreter: * Passed.
+  min time: 4894 ms [535]
+[fib] Fibonacci number: * Passed.
+  min time: 10170 ms [280]
+[sieve] Eratosthenes sieve: * Passed.
+  min time: 8411 ms [504]
+[15pz] A* 15-puzzle search: * Passed.
+  min time: 1821 ms [318]
+[dinic] Dinic's maxflow algorithm: * Passed.
+  min time: 1483 ms [912]
+[lzip] Lzip compression: * Passed.
+  min time: 4289 ms [617]
+[ssort] Suffix sort: * Passed.
+  min time: 935 ms [632]
+[md5] MD5 digest: * Passed.
+  min time: 8289 ms [236]
+==================================================
+MicroBench PASS        573 Marks
+                   vs. 100000 Marks (i7-6700 @ 3.40GHz)
+nemu: HIT GOOD TRAP at eip = 0x00100032
+
+(nemu) c
+Program execution has ended. To restart the program, exit NEMU and run again.
+(nemu) q
+make[1]: Leaving directory '/home/wangxu/ics2017/nemu'
+wangxu@ubuntu:~/ics2017/nexus-am/apps/microbench$ 

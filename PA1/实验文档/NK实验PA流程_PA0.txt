@@ -1,0 +1,794 @@
+Table of Contents
+Introduction
+PA0-世界诞生的前夜：开发环境的配置
+Installing a GNU/Linux VM
+First Exploration with GNU/Linux
+Installing Tools
+Configuring vim
+More Exploration
+Transferring Files between host and container
+Acquiring Source Code for APs
+PA1-开天辟地的篇章：最简单的计算机
+在开始愉快的AP 之旅之前
+开天辟地的篇章
+RTFSC
+基础设施
+表达式求值
+监视点
+i386 手册
+PA2-简单复杂的机器：冯诺依曼计算机系统
+不停计算的机器
+RTFSC（2）
+程序，运行时环境与AM
+基础设施（2）
+输入输出
+PA3-穿越时空的旅程：异常控制流
+更方便的运行时环境
+等级森严的制度
+穿越时空的旅程
+文件系统
+一切皆文件
+PA4-虚实交错的魔法：分时多任务
+虚实交错的魔法
+超越容量的界限
+分时多任务
+来自外部的声音
+编写不朽的传奇
+南开大学计算机科学与技术专业
+课程实验2018
+实验前阅读
+
+如果你在实验过程中遇到了困难，并打算向我们寻求帮助，请先阅读提问的智慧这篇文章。
+
+如果你发现了实验讲义和材料的错误或者对实验内容有疑问或者建议，请联系你的老师。
+调试公理
+
+The machine is always right.
+
+Every line of untested code is always wrong.
+成长是一个痛苦的过程
+PA 是充满挑战的，在实验过程中你会看到自己软弱的一面：不到deadline 不想动手的拖延症，打算最后
+抱大腿的侥幸，面对英文资料的恐惧，对不熟悉工具的抵触，一遇到问题就寻求他人帮助的懒惰，多次失败而
+想放弃的退缩......承认自己的软弱，是成长的第一步；对自己现状的不满和不甘，是进步的动力。走完PA 的
+实验旅程，不仅仅是完成课程作业的过程，更是认识自己并且提高自己的一次历练。即使不能完成所有的实验
+内容，只要你有始有终，全程坚持下来，也是很了不起的！你会看到自己成长的轨迹，看着你正在告别过去的
+自己。
+语录节选
+
+我们都是活生生的人，从小就被不由自主地教导用最小的付出获得最大的得到，经常会忘记我们究竟
+要的是什么。我承认我完美主义，但我想每个人的心中都有一份求知的渴望和对真理的向往，“大学”
+的灵魂也就在于超越世俗，超越时代的纯真和理想。我们不是要讨好企业的毕业生，而是要寻求改变
+世界的力量。
+
+教育除了知识的记忆之外，更本质的是能力的训练，即所谓的training。而但凡training 就必须克
+服一定的难度，否则你就是在做重复的劳动，能力也不会有改变。如果遇到难度就选择退缩，或者让
+别人来替你克服本该由你自己克服的难度，等于是自动放弃了获得training 的机会，而这其实是大
+学专业教育最宝贵的部分。
+实验方案
+理解“程序如何在计算机上运行”的根本途径是从“零”开始实现一个完整的计算机系统。本次课程实验，
+我们采用Programming Assignment，PA x86 架构的一个教学版子集n86，指导学生实现一个功能完备的n86 模
+拟器NEMU，最终在NEMU 上运行游戏“仙剑奇侠传”等游戏，来让学生探究程序在计算机上运行的基本原理。
+NEMU 受到了QEMU 的启发，并且去除了大量与课程内容差异较大的部分。PA 包括了一个准备实验即配置实
+验环境以及4 部分连贯的实验内容：
+
+简易调试器
+
+冯诺依曼计算机系统
+
+异常控制流
+
+分时多任务
+实验环境
+
+CPU 架构：IA-32
+
+操作系统：GNU/Linux
+
+编译器：GCC
+
+编程语言：C 语言
+如何获得帮助
+在学习和实验的过程中，你会遇到大量的问题，除了参考课本内容之外，你需要掌握如何获取其他参考资
+料。但在此之前，你需要适应查阅英文资料。和以往程序设计课上遇到的问题不同，你会发现你不太容易搜索
+到相关的中文资料。回顾计算机科学层次抽象图，计算机系统基础处于程序设计的下层，这意味着懂系统基础
+的人不如懂程序设计的人多，相应地系统基础的中文资料也会比程序设计的中文资料少。如何适应查阅英文资
+料？方法是尝试并且坚持查阅英文资料。
+官方手册
+官方手册包含了查找对象的所有信息，关于查找对象的一切问题都可以在官方手册中找到答案。通常官方
+手册的内容十分详细，在短时间内通读一遍是不可能的，因此你需要懂得“如何使用目录来定位你所关心的问
+题”。
+必答题
+在PA 之旅正式开始之前，你还需要完成以下任务：
+
+翻译Inter80386 手册目录。
+
+学习GCC 编译器及其编译选项的含义。
+
+学习GNU make 以及Makefile 的语法。
+
+了解GDB 的常用调试命令。
+
+学习Linux 下的常用命令。
+PA0-世界诞生的前夜：开发环境的配置
+世界诞生的故事-序章
+PA 讲述的是一个“先驱创造计算机”的故事。先驱打算创造一个计算机世界，但是“巧妇难为无米之炊”，
+为了更方便地创造这个世界，先驱也需要花了一番功夫来准备各种工具。
+PA0 的实验讲义都是英文
+作为过渡，我们为大家准备了全英文的PA0。PA0 的目的是配置实验环境，同时熟悉GNU/Linux 下的工作方
+式。其中涉及的都是一些操作性的步骤，你不必为了完成PA0 而思考深奥的问题。
+你需要独立完成PA0，请你认真阅读讲义中的每一个字符，并且按照讲义中的内容进行操作，当讲义中提
+到要在互联网上搜索某个内容的时候，你需要认真搜索。如果遇到了错误，请认真反复阅读讲义内容。对于不
+熟悉的工具，一定要多上网查找其用法进行学习。就像阅读英文材料一样，一开始你会觉得效率很低，但是随
+着时间的推移，你对这些工具的使用会越来越熟练。相反，如果你通过投机取巧的方式来完成PA0，你将会马
+上在PA1 中遇到麻烦。
+另外，PA0 的讲义只负责给出操作过程，并不负责解释这些操作相关的细节和原理。如果你希望了解它们，
+请在互联网上搜索相关内容。
+PA0 is a guide to GNU/Linux development environment configuration.You are guided to install a
+GNU/Linux development environment,All PAs are done in this environment.If you are new to
+GNU/Linux,and you encounter some troubles during the configuration，which are not mentioned in this
+lecture note(such as “No such file or directory”),this is your fault.Go back to read this lecture note
+carefully.Remember,the machine is always right!
+（提示：如果你按照实验讲义配置环境的时候出现较多的问题且耗时过长，建议你立即选择安装VMWare，并
+且在VMWare 中安装ubuntu14(32 位)以上的系统开始实验，无论你是windows 用户还是MAC 用户。如果你
+最终选择了VMWare+Ubuntu，其安装教程请自行上网搜索，然后再安装实验所需的工具）
+Installing Docker
+Docker is an implementation of lightweight virtualization technology.Virtual machines built by this
+technology is called “container”.By using Docker,it is very easy to deploy GNU/Linux applications.
+If you already have one copy of GNU/Linux distribution different from that we recommend,and you
+want to use your copy as the development environment,we still encourage you to install Docker on your
+GNU/Linux distribution to use the same GNU/Linux distribution we recommend over Docker to avoid
+issues brought by platform disparity.Refer to Docker online Document for more information about
+installing Docker for GNU/Linux.It is OK if you still insist on you GNU/Linux distribution.But if you
+encounter some troubles because of platform disparity,please search the Internet for trouble-shooting.
+It is also OK to use traditional virtual machines,such as VMWare or VirtualBox,instead of Docker.If
+you decide to do this and you do not have a copy of GNU/Linux,please install Debian 9 distribution in the
+virtual machine.Also,please search the internet for trouble-shooting if you have any problems about
+virtual machine.
+Download Docker from this website according to your host operating system,then install Docker
+with default setting.Reboot the system if necessary.If your operating can not meet the requirement of
+install Docker,please upgrade you operating system.Do not install Docker Toolbox instead.It seems not
+very stable in Windows since it is based on VirtualBox.
+Preparing Dockerfile
+Dockerfile is the configuration file used to build a Docker image.Now we are going to prepare a
+Dockerfile with proper content by using the terminal working environment.
+
+If your host is GNU/Linux or mac,you can use the default terminal in the system.
+
+If your host is Windows,open PowerShell.
+Type the following commands after the prompt,one command per line.Every command is issued by
+pressing the Enter key.The contents after a # is the comment about the command,and you do not
+need to type the comment.
+mkdir mydocker
+#create a directory with name “mydocker”
+Cd mydoker
+#enter this directory
+Now use the text editor in the host to new a file called Dockerfile.
+
+Windows:Type command notepad Dockerfile to open Notepad.
+
+MacOS:Type command open -e Dockerfile to open TextEdit.
+
+GNU/Linux:Use you favourite editor to open Dockerfile.
+Now copy the following contents into Dockerfile:
+# setting base image
+FROM debian
+# new a directory for sshd to run
+RUN mkdir -p /var/run/sshd
+# installing ssh server
+RUN apt-get update
+RUN apt-get install -y openssh-server
+# installing sudo
+RUN apt-get install -y sudo
+# make ssh services use IPv4 to let X11 forwarding work correctly
+RUN echo AddressFamily inet >> /etc/ssh/sshd_config
+# defining user account information
+ARG username=ics
+ARG userpasswd=ics
+#adding user
+RUN useradd -ms /bin/bash $username && (echo $username:$userpasswd | chpasswd)
+# adding user to sudo group
+RUN adduser $username sudo
+# setting running application
+CMD /usr/sbin/sshd -D
+We choose the Debian distribution as the base image,since it can be quite small.Change username
+and userpasswd above to your favourite account settings.Save the file and exit the editor.
+For Windows user,notepad will append suffix .txt to the saved file.This is unexpected.Use the
+following command to rename the file.
+mv Dockerfile.txt Dockerfile # rename the file to remove the suffix in windows.
+Building Docker image
+Keep the Internet connected.Type the following command to build our image:
+docker build -t ics-image . (小点儿别丢)
+This command will build an image with tag ics-image,using the Dockerfile in the current
+directory-mydocker.In particuar,if your host is GNU/Linux,all Docker commands should be executed
+with root privilege,or alternatively you can add your account to the group docker before executing any
+docker cammands,If it is the first time you run this command,Docker will pull the base image debian
+from Docker Hub.This will cost several minutes to finish.
+After the command above finished,type the following command to show Docker images:
+docker images
+This command will show information about all Docker images.
+If you see a repository with name ics-image,you are done with building image.
+Now you can remove the directory mentioned above.
+cd ..
+rm -r mydocker
+Creating Debian container
+After building the image,now we can create a container.Type the following command:
+docker create --name=ics-vm -p 20022:22 ics-image
+This command will create a container with the following property:
+
+The name of the container is ics-vm.
+
+The Docker image is ics-image,which we just built.
+
+The default SSH port(22) in the container is bound to port 20022 in the docker host
+If the above command fails because a container with the same already exists,type the following
+command to remove the existing container:
+docker rm ics-vm
+Then create the container again.
+To see whether the container is created successfully,type the following command to show
+containers:
+docker ps -a
+This command will show information about all Docker containers.If you see a container with name
+ics-vm,you are done with creating container.
+First Exploration with GNU/Linux
+To start the container,type the following command in the terminal:
+docker start ics-vm
+This command will start the container with name ics-vm,which is created by us.By default,ics-vm will
+start in detach mode,running the SSH deamon instructed in the end of the Dockerfile.This means we can
+not interact with it directly.To login the container,we should do the SSH configuration first.
+SSH configuration
+According to the type of your host operating system,you will perform different configuration.
+For GNU/Linux and Mac users
+You will use the build-in ssh tool,and do not need to install ab extra one.Open a terminal,and run
+ssh -p 20022 username@127.0.0.1
+Where username is the user name in Dockerfile.By default,it is ics.If you are prompted with
+Are you sure you want to continue connecting(yes/no)?
+Enter “yes”.Then enter the user password in Dockerfile.If everything is fine,you will login the
+container via SSH successfully.
+For Windows users
+Windows has no build-in ssh tool,and you have to download on manually.Download the latest release
+version of putty.exe here. Run putty.exe,and you will see a dialog is invoked.In the input box labeled with
+Host name(or IP address),enter 127.0.0.1,and change the port to 20022.To avoid entering IP address
+and port every time you login,you can save these information as a session.Leave other settings
+default,then click Open button.Enter the container user name and password in Dockerfile.If everything
+is fine,you will login the container via SSH successfully.
+First exploration
+After login via SSH,you will see the following prompt:
+username@hostname:~$
+This prompt shows your username,host name,and the current working directory.The username
+should be the name as you set in the Dockerfile before building the image.The host name is generated
+randomly by Docker,and it is unimportant for us.The current working directory is ~ now.As you switching
+to another directory,the prompt will change as well.You are going to finish all the experiments under this
+environment,so try to make friends with terminal!
+Where is GUI?
+Many of you always use operating system with GUI,such as Windows.The container you just create
+is without GUI.It is completely with CLI(Command Line Interface).As you entering the container,you
+may feel empty,depress,and the panic...
+Calm down yourself.Have you wondered if there is something that you can it in CLI,but can you not in
+GUI?Have no idea?If you are asked to count how many lines of code you have coded during the 程度设计
+基础course,what will you do?
+If you stick to Visual Studio,you will never understand why vim is called 编辑器之神.If you stick to
+Windows,you will never know what is Unix Philosophy.If you stick to GUI, you can only do what it can; but
+in CLI, it can do what you want. One of the most important spirits of young people like you is to try new
+things to bade farewell to the past.
+GUI wins when you do something requires high definition displaying, such as watching movies. But in
+our experiments, GUI is unnecessary. Here are two articles discussing the comparision between GUI and
+CLI:
+
+Why Use a Command Line Instead of Windows?
+
+Command Line vs. GUI
+Now you can see how much disk space Debian occupies. Type the following command:df –h，You can see
+that Debian is quite "slim".
+Why Windows is quite "fat"?
+Installing a Windows operating system usually requires much more disk space as well as memory. Can
+you figure out why the Debian operating system can be so "slim"?
+To shut down the container, first type exit command to terminate the SSH connection. Then go back to
+the host terminal, stop the container by:
+docker stop ics-vm
+And type exit to exit the host terminal.
+Installing Tools
+In GNU/Linux, you can download and install a software by one command (which may be difficult to
+do in Windows). This is achieved by the package manager. Different GNU/Linux distribution has
+different package manager. In Debian, the package manager is called apt.
+You will download and install some tools needed for the PAs from the network mirrors. Before using
+the network mirrors, you should check whether the container can access the Internet.
+Checking network state
+By the default network setting of the container will share the same network state with your host.
+That is, if your host is able to access the Internet, so does the container. To test whether the container
+is able to access the Internet, you can try to ping a host outside the university LAN:
+ping www.baidu.com -c 4
+You should receive reply packets successfully:
+If you get an "unreachable" message, please check whether you can access www.baidu.com in the host
+system.
+Updating APT package information
+Now you can tell apt to retrieve software information from the sources:
+apt-get update
+However, you will receive an error message:
+E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)
+E: Unable to lock directory /var/lib/apt/lists/
+This is because apt-get requires superuser privilege to run.
+Why some operations require superuser privilege?
+In a real GNU/Linux, shutting down the system also requires superuser privilege. Can you provide a
+scene where bad thing will happen if the shutdown operation does not require superuser privilege?
+To run apt-get with superuser privilege, use sudo. If you find an operation requires superuser permission,
+append sodu before that operation. For example,
+sudo apt-get update
+Enter your password you set previously in the Dockerfile. Now apt-get should run successfully. Since it
+requires Internet accessing, it may cost some time to finish.
+Installing tools for PAs
+The following tools are necessary for PAs:
+The usage of these tools is explained later.
+Configuring vim
+apt-get install vim
+vim is called 编辑器之神.You will use vim for coding in all PAs and Labs, as well as editing other files.
+Maybe some of you prefer to other editors requiring GUI environment (such Visual Studio). However,
+you can not use them in some situations, especially when you are accessing a physically remote server:
+
+the remote server does not have GUI installed, or
+
+the network condition is so bad that you can not use any GUI tools.
+Under these situations, vim is still a good choice. If you prefer to emacs, you can download and
+install emacs from network mirrors.
+Learning vim
+You are going to be asked to modify a file using vim. For most of you, this is the first time to use vim.
+The operations in vim are quite different from other editors you have ever used. To learn vim, you need
+a tutorial. There are two ways to get tutorials:
+
+Issue the vimtutor command in terminal. This will launch a tutorial for vim.This way is
+recommended, since you can read the tutorial and practice at the same time.
+
+Search the Internet with keyword "vim 教程", and you will find a lot of tutorials about vim.
+Choose some of them to read, meanwhile you can practice with the a temporary file by vim test
+PRACTICE IS VERY IMPORTANT.
+You can not learn anything by only reading the tutorials.
+Some games operated with vim
+Here are some games to help you master some basic operations in vim. Have fun!
+
+Vim Adventures
+
+Vim Snake
+
+Open Vim Tutorials
+
+Vim Genius
+The power of vim
+You may never consider what can be done in such a "BAD" editor. Let's see two examples.
+The first example is to generate the following file:
+1
+2
+3
+.....
+98
+99
+100
+This file contains 100 lines, and each line contains a number. What will you do? In vim, this is a piece
+of cake. First change vim into normal state (when vim is just opened, it is in normal state), then press the
+following keys sequentially: i1<ESC>q1yyp<C-a>q98@1
+Where <ESC> means the ESC key, and <C-a> means "Ctrl + a" here. You only press no more than 15 keys
+to generate this file. Is it amazing? What about a file with 1000 lines? What you do is just to press one
+more key:i1<ESC>q1yyp<C-a>q998@1
+The magic behind this example is recording and replaying. You initial the file with the first line.
+Then record the generation of the second. After that, you replay the generation for 998 times to obtain
+the file.
+The second example is to modify a file. Suppose you have such a file:
+aaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccddddddddddddddddddddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffff
+ggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhh
+iiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjj
+You want to modify it into:
+bbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddddddddddddddddddddddccccccccccccccccccccccccc
+fffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeee
+hhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggg
+jjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiii
+What will you do? In vim, this is a piece of cake, too. First locate the cursor to first "a" in the first
+line. And change vim into normal state, then press the following keys sequentially:<C-v>24l4jd$p where
+<C-v> means "Ctrl + v" here. What about a file with 100 such lines? What you do is just to press one more
+key:<C-v>24l99jd$p
+Although these two examples are artificial, they display the powerful functionality of vim,
+comparing with other editors you have used.
+Enabling syntax highlight
+vim provides more improvements comparing with vi. But these improvements are disabled by default.
+Therefore, you should enable them first.
+We take syntax highlight as an example to illustrate how to enable the features of vim. To do this,
+you should modify the vim configuration file. The file is called vimrc, and it is located under /etc/vim
+directory. We first make a copy of it to the home directory by cp command:cp /etc/vim/vimrc ~/.vimrc
+And switch to the home directory if you are not under it yet:cd ~
+If you use ls to list files, you will not see the .vimrc you just copied. This is because a file whose name
+starts with a . is a hidden file in GNU/Linux. To show hidden files, use ls with -a option:ls -a
+Then open .vimrc using vim:vim .vimrc
+After you learn some basic operations in vim (such as moving, inserting text, deleting text), you can
+try to modify the .vimrc file as following:
+We present the modification with GNU diff format. Lines starting with + are to be inserted. Lines
+starting with - are to be deleted. Other lines keep unchanged. If you do not understand the diff format,
+please search the Internet for more information.
+After you are done, you should save your modification. Exit vim and open the vimrc file again, you
+should see the syntax highlight feature is enabled.
+Enabling more vim features
+Modify the .vimrc file mentioned above as the following:
+You can append the following content at the end of the .vimrc file to enable more features. Note
+that contents after a double quotation mark " are comments, and you do not need to include them. Of
+course, you can inspect every features to determine to enable or not.
+If you want to refer different or more settings for vim, please search the Internet. In addition, there
+are many plug-ins for vim (one of them you may prefer is ctags, which provides the ability to jump among
+symbol definitions in the code). They make vim more powerful. Also, please search the Internet for more
+information about vim plug-ins.
+More Exploration
+Learning to use basic tools
+After installing tools for PAs, it is time to explore GNU/Linux again!鸟哥的Linux 私房菜is a book
+suitable for freshman in GNU/Linux.
+Write a "Hello World" program under GNU/Linux
+Write a "Hello World" program, compile it, then run it under GNU/Linux.
+Write a Makefile to compile the "Hello World" program
+Write a Makefile to compile the "Hello World" program above.
+Now, stop here. Here is a small tutorial for GDB. GDB is the most common used debugger under
+GNU/Linux. If you have not used a debugger yet (even in Visual Studio), blame the 程序设计基础course
+first, then blame yourself, and finally, read the tutorial to learn to use GDB.
+Learn to use GDB
+Read the GDB tutorial above and use GDB following the tutorial. In PA1, you will be required to
+implement a simplified version of GDB. If you have not used GDB, you may have no idea to finish PA1.
+RTFM
+The most important command in GNU/Linux is man - the on-line manual pager. This is because man
+can tell you how to use other commands. Remember, learn to use man, learn to use everything. Therefore,
+if you want to know something about GNU/Linux (such as shell commands, system calls, library functions,
+device files, configuration files...), RTFM.
+Installing tmux
+tmux is a terminal multiplexer. With it, you can create multiple terminals in a single screen. It is
+very convenient when you are working with a high resolution monitor. To install tmux, just issue the
+following command:
+apt-get install tmux
+Now you can run tmux, but let's do some configuration first. Go back to the home directory:
+cd ~
+New a file called .tmux.conf:
+vim .tmux.conf
+Append the following content to the file:
+setw -g c0-change-trigger 100
+setw -g c0-change-interval 250
+bind-key c new-window -c "#{pane_current_path}"
+bind-key % split-window -h -c "#{pane_current_path}"
+bind-key '"' split-window -c "#{pane_current_path}"
+The first two lines of settings control the output rate of tmux. Without them, tmux may become
+unresponsive when lots of contents are output to the screen. The last three lines of settings make tmux
+"remember" the current working directory of the current pane while creating new window/pane.
+Maximize the terminal windows size, then use tmux to create multiple normal-size terminals within
+single screen. For example, you may edit different files in different directories simultaneously. You can
+edit them in different terminals, compile them or execute other commands in another terminal, without
+opening and closing source files back and forth. You can scroll the content in a tmux terminal up and
+down. For how to use tmux, please search the Internet. The following picture shows a scene working with
+multiple terminals within single screen. Is it COOL?
+Things behind scrolling
+You should have used scroll bars in GUI. You may take this for granted. So you may consider the
+original un-scrollable terminal (the one you use when you just log in) the hell. But think of these: why the
+original terminal can not be scrolled? How does tmux make the terminals scrollable? And last, do you
+know how to implement a scroll bar?
+GUI is not something mysterious. Remember, behind every elements in GUI, there is a story about it.
+Learn the story, and you will learn a lot. You may say "I just use GUI, and it is unnecessary to learn the
+story." Yes, you are right. The appearance of GUI is to hide the story for users. But almost everyone
+uses GUI in the world, and that is why you can not tell the difference between you and them.
+Transferring Files Between host and container
+With the SSH port, we can easily copy files between host and container.
+For GNU/Linux and Mac users
+You will use the build-in scp tool, and do not need to install an extra one. To copy file from container
+to host, issue the following command in the host terminal:
+scp -P 20022 username@127.0.0.1:SRC_PATH HOST_PATH
+Where
+
+username is the user name in Dockerfile. By default, it is ics.
+
+SRC_PATH is the path of the file in container to copy.
+
+HOST_PATH is the path of the host to copy to.
+For example, the following command will copy a file in the container to a host path:
+scp -P 20022 ics@127.0.0.1:/home/ics/a.txt .
+To copy file from host to container, issue the following command in the host terminal:
+scp -P 20022 HOST_SRC_PATH username@127.0.0.1:DEST_PATH
+Where
+
+HOST_SRC_PATH is the path of the host file to copy
+
+username is the user name in Dockerfile. By default, it is ics.
+
+DEST_PATH is the path in the container to copy to
+For example, the following command will copy a folder in Windows into the container:
+scp -P 20022 hello.c ics@127.0.0.1:/home/ics
+For Windows users
+Windows has no build-in scp tool, and you have to download one manually. Download the latest release
+version of pscp.exe here. Change the current directory of PowerShell to the one with pscp.exe in it.
+Then use the following commands to transfer files.
+./pscp -P 20022 username@127.0.0.1:SRC_PATH HOST_PATH
+./pscp -P 20022 HOST_SRC_PATH username@127.0.0.1:DEST_PATH
+The explanation of these commands is similar to scp above. Refer to them for more information.
+Have a try!
+
+New a text file with casual contents in the host.
+
+Copy the text file to the container.
+
+Modify the content of the text file in the container.
+
+Copy the modified file back to the host.
+Check whether the content of the modified file you get after the last step is expected. If it is the
+case, you are done!
+Acquiring Source Code for PAs
+Getting Source Code
+Go back to the home directory by cd ~
+Usually, all works unrelated to system should be performed under the home directory. Other directories
+under the root of file system (/) are related to system. Therefore, do NOT finish your PAs and Labs
+under these directories by sudo.
+不要使用root 账户做实验!!!
+从现在开始, 所有与系统相关的配置工作已经全部完成, 你已经没有使用root 账户的必要. 继续使用root
+账户进行实验, 会改变实验相关文件的权限属性, 可能会导致开发跟踪系统无法正常工作; 更严重的, 你的误操
+作可能会无意中损坏系统文件, 导致虚拟机/容器无法启动!因此而影响了实验进度, 甚至由于损坏了实验相关
+的文件而影响了分数. 请大家不要贪图方便, 否则后果自负!
+如果你仍然不理解为什么要这样做, 你可以阅读这个页面: Why is it bad to login as root? 正确的做法是:
+永远使用你的普通账号做那些安分守己的事情(例如写代码), 当你需要进行一些需要root 权限才能进行的操作
+时, 使用sudo.
+Now acquire source code for PA by the following command:
+git clone -b 2017 https://github.com/NJU-ProjectN/ics-pa.git ics2017
+A directory called ics2017 will be created. This is the project directory for PAs. Details will be
+explained in PA1.
+Issue the following commands to perform git configuration:
+You should configure git with your student ID, name, and email. Before continuing, please read this
+git tutorial to learn some basics of git.
+Enter the project directory ics2017, then run
+git branch -m master
+bash init.sh
+to initialize all the subprojects. This script will pull 4 subprojects from github. We will explain them
+later. Besides, the script will also add some environment variables into the bash configuration file
+~/.bashrc. These variables are defined by absolute path to support the compilation of the subprojects.
+Therefore, DO NOT move your project to another directory once the initialization finishes, else these
+variables will become invalid. Particularly, if you use shell other than bash, please set these variables in
+the corresponding configuration file manually.
+Git usage
+We will use the branch feature of git to manage the process of development. A branch is an ordered
+list of commits, where a commit refers to some modifications in the project.
+You can list all branches by git branch
+You will see there is only one branch called "master" now. * master
+To create a new branch, use git checkout command:
+git checkout -b pa0
+This command will create a branch called pa0, and check out to it. Now list all branches again, and
+you will see we are now at branch pa0:
+master
+* pa0
+From now on, all modifications of files in the project will be recorded in the branch pa0.
+Now have a try! Modify the STU_ID variable in nemu/Makefile.git:
+STU_ID=161220000
+# your student ID
+Run
+git status
+to see those files modified from the last commit:
+Run
+git diff
+to list modifications from the last commit:
+You should see the STU_ID is modified. Now add the changes to commit by git add, and issue git
+commit:
+git add .
+git commit
+The git commit command will call the text editor. Type modified my STU_ID in the first line, and
+keep the remaining contents unchanged. Save and exit the editor, and this finishes a commit. Now you
+should see a log labeled with your student ID and name by
+git log
+Now switch back to the master branch by
+git checkout master
+Open nemu/Makefile.git, and you will find that STU_ID is still unchanged! By issuing git log, you will find
+that the commit log you just created has disappeared!
+Don't worry! This is a feature of branches in git. Modifications in different branches are isolated,
+which means modifying files in one branch will not affect other branches. Switch back to pa0 branch by
+git checkout pa0
+You will find that everything comes back! At the beginning of PA1, you will merge all changes in
+branch pa0 into master.
+The workflow above shows how you will use branch in PAs:
+
+before starting a new PA, new a branch pa? and check out to it
+
+coding in the branch pa? (this will introduce lot of modifications)
+
+after finish the PA, merge the branch pa? into master, and check out back to master
+Compiling and Running NEMU
+Now enter nemu/ directory, and compile the project by make:
+make
+If nothing goes wrong, NEMU will be compiled successfully.
+What happened?
+You should know how a program is generated in the 程序设计基础course. But do you have any idea
+about what happened when a bunch of information is output to the screen during make is executed?
+To perform a fresh compilation, type
+make clean
+to remove the old compilation result, then make again.
+To run NEMU, type
+make run
+However, you will see an error message:
+nemu: nemu/src/cpu/reg.c:21: reg_test: Assertion `reg_w(i) == (sample[i] & 0xffff)' failed.
+This message tells you that the program has triggered an assertion fail at line 21 of the file
+nemu/src/cpu/reg.c. If you do not know what is assertion, blame the 程序设计基础course. If you go to
+see the line 21 of nemu/src/cpu/reg.c, you will discover the failure is in a test function. This failure is
+expected, because you have not implemented the register structure correctly. Just ignore it now, and
+you will fix it in PA1.
+To debug NEMU with gdb, type
+make gdb
+Development Tracing
+Once the compilation succeeds, the change of source code will be traced by git. Type
+git log
+If you see something like
+this means the change is traced successfully.
+开发跟踪
+我们使用git 对你的实验过程进行跟踪, 不合理的跟踪记录会影响你的成绩. 如果你"完成"了某部分实验内
+容, 但我们找不到相应的git log, 最终该部分内容被视为没有完成. git log 是独立完成实验的最有力证据, 完成
+了实验内容却缺少合理的git log, 不仅会损失大量分数, 还会给抄袭判定提供最有力的证据. 因此, 请你注意以
+下事项:
+
+请你不定期查看自己的git log, 检查是否与自己的开发过程相符.
+
+不要把你的代码上传到公开的地方.
+
+总是在工程目录下进行开发, 不要在其它地方进行开发, 然后一次性将代码复制到工程目录下, 这样
+git 将不能正确记录你的开发过程.
+
+不要删除我们要求创建的分支, 否则会影响我们的脚本运行, 从而影响你的成绩
+
+不要清除git log
+Local Commit
+Although the development tracing system will trace the change of your code after every successful
+compilation, the trace record is not suitable for your development. This is because the code is still buggy
+at most of the time. Also, it is not easy for you to identify those bug-free traces. Therefore, you should
+trace your bug-free code manually.
+When you want to commit the change, type
+git add .
+git commit --allow-empty
+The --allow-empty option is necessary, because usually the change is already committed by development
+tracing system. Without this option, git will reject no-change commits. If the commit succeeds, you can
+see a log labeled with your student ID and name by
+git log
+To filter out the commit logs corresponding to your manual commit, use --author option with git log. For
+details of how to use this option, RTFM.
+Submission
+Finally, you should submit your project to the submission website. To submit PA0, put your report
+file (ONLY .pdf file is accepted) under the project directory.
+Then go back to the project directory, issue
+make submit
+This command does 3 things:
+
+Cleanup unnecessary files for submission
+
+Cleanup unnecessary files in git
+
+Create an archive containing the source code and your report. The archive is located in the
+father directory of the project directory, and it is named by your student ID set in Makefile.
+If nothing goes wrong, transfer the archive to your host. Open the archive to double check whether
+everything is fine. And you can manually submit this archive to the submission website.
+RTFSC and Enjoy
+If you are new to GNU/Linux and finish this tutorial by yourself, congratulations! You have learn a
+lot! The most important, you have learn searching the Internet and RTFM for using new tools and
+trouble-shooting. With these skills, you can solve lots of troubles by yourself during PAs, as well as in
+the future.
+In PA1, the first thing you will do is to RTFSC. If you have troubles during reading the source code,
+go to RTFM:
+
+If you can not find the definition of a function, it is probably a library function. Read man for
+more information about that function.
+
+If you can not understand the code related to hardware details, refer to the i386 manual.
+By the way, you will use C language for programming in all PAs. Here is an excellent tutorial about C
+language. It contains not only C language (such as how to use printf() and scanf()), but also other
+elements in a computer system (data structure, computer architecture, assembly language, linking,
+operating system, network...). It covers most parts of this course. You are strongly recommended to
+read this tutorial.
+Finally, enjoy the journey of PAs, and you will find hardware is not mysterious, so does the computer
+system! But remember:
+The machine is always right.
+Every line of untested code is always wrong.
+RTFM.
+Reminder
+This ends PA0. And there is no 必答题in PA0.
+PA1 - 开天辟地的篇章：最简单的计算机
+世界诞生的故事- 第一章
+先驱已经准备好了创造计算机世界的工具。为了迈出第一步,他们运用了一些数字电路的知识,就已经创造出
+了一个最小的计算机--图灵机。让我们来看看其中的奥妙。
+在进行本PA 前，请在工程目录下执行以下命令进行分支整理，否则将影响你的成绩：
+在开始愉快的PA 之旅之前
+PA 的目的是要实现NEMU,一款经过简化的x86 全系统模拟器。但什么是模拟器呢?你小时候应该玩过红白机,
+超级玛丽,坦克大战,魂斗罗...它们的画面是否让你记忆犹新?(希望我们之间没有代沟...)随着时代的发展,你
+已经很难在市场上看到红白机的身影了。当你正在为此感到苦恼的时候,模拟器的横空出世唤醒了你心中尘封已
+久的童年回忆。红白机模拟器可以为你模拟出红白机的所有功能。有了它,你就好像有了一个真正的红白机,可
+以玩你最喜欢的红白机游戏。这里是jyy 移植的一个小型项目LiteNES,PA 工程里面已经带有这个项目,你可以
+在如今这个红白机难以寻觅的时代,再次回味你儿时的快乐时光,这实在是太神奇了!
+配置X Server
+提示：如果你的实验环境是VMWare+Ubuntu，此项可忽略。
+Docker container 中默认并不带有GUI,为了运行LiteNES,你需要根据主机操作系统的类型,你需要下载不
+同的X Server:
+
+Windows 用户，安装并打开Xming。
+
+Mac 用户，下载安装并打开XQuartz。
+
+GNU/Linux 用户，系统中已经自带X Server,你不需要额外下载。
+然后根据主机操作系统的类型,为SSH 打开X11 转发功能:
+
+Mac 用户和GNU/Linux 用户，在运行ssh 时加入-X 选项即可:
+ssh -X -p 20022 username@127.0.0.1
+
+Windows 用户，在使用PuTTY 登陆时,在PuTTY Configuration 窗口左侧的目录中选择
+Connection->SSH->X11,在右侧勾选EnableX 11 forwarding,然后登陆即可。
+通过带有X11 转发功能的SSH 登陆后,在nexus-am/apps/litenes 目录下执行make run,即可在弹出的新窗
+口中运行基于LiteNES 的超级玛丽(具体操作请参考该目录下的README.md)。事实上,我们在PA 进行到中期时
+也需要进行图像的输出,因此你务必完成X Server 的配置.
+你被计算机强大的能力征服了,你不禁思考,这到底是怎么做到的?你学习完程序设计基础课程,但仍然找不
+到你想要的答案.但你可以肯定的是,红白机模拟器只是一个普通的程序,因为你还是需要像运行Hello World 程
+序那样运行它.但同时你又觉得,红白机模拟器又不像一个普通的程序,它究竟是怎么模拟出一个红白机的世界,
+让红白机游戏在这个世界中运行的呢?
+事实上,NEMU 就是在做类似的事情!它模拟了一个x86(准确地说,n86 是x86 的一个子集)的世界,你可以在
+这个x86 世界中执行程序.换句话说,你将要在PA 中编写一个用来执行其它程序的程序!为了更好地理解NEMU 的
+功能,下面将
+
+在GNU/Linux 中运行Hello World 程序
+
+在GNU/Linux 中通过红白机模拟器玩超级玛丽
+
+在GNU/Linux 中通过NEMU 运行Hello World 程序
+这三种情况进行比较.
+上图展示了"在GNU/Linux 中运行Hello World 程序"的情况.GNU/Linux 操作系统直接运行在计算机硬件上,
+对计算机底层硬件进行了抽象,同时向上层的用户程序提供接口和服务。Hello World 程序输出信息的时候,需
+要用到操作系统提供的接口,因此Hello World 程序并不是直接运行在计算机硬件上,而是运行在操作系统(在这
+里是GNU/Linux)上.
+上图展示了"在GNU/Linux 中通过红白机模拟器玩超级玛丽"的情况.在GNU/Linux 看来,运行在其上的红白
+机模拟器NES Emulator 和上面提到的Hello World 程序一样,都只不过是一个用户程序而已.神奇的是,红白机
+模拟器的功能是负责模拟出一套完整的红白机硬件,让超级玛丽可以在其上运行.事实上,对于超级玛丽来说,它
+并不能区分自己是运行在真实的红白机硬件之上,还是运行在模拟出来的红白机硬件之上,这正是"虚拟化"的魔
+术.
+上图展示了"在GNU/Linux 中通过NEMU 执行Hello World 程序"的情况.在GNU/Linux 看来,运行在其上的
+NEMU 和上面提到的Hello World 程序一样,都只不过是一个用户程序而已.但NEMU 的功能是负责模拟出一套x86
+硬件,让程序可以在其上运行.事实上,上图只是给出了对NEMU 的一个基本理解,很多细节会在后续PA 中逐渐补
+充.为了方便叙述,我们将在NEMU 中运行的程序称为"客户程序".
+NEMU 是什么?
+上述描述对你来说也许还有些晦涩难懂,让我们来看一个ATM 机的例子.
+ATM 机是一个物理上存在的机器,它的功能需要由物理电路和机械模块来支撑.例如我们在ATM 机上进行存
+款操作的时候,ATM 机都会吭哧吭哧地响,让我们相信确实是一台真实的机器.另一方面,现在第三方支付平台也
+非常流行,例如支付宝.事实上,我们可以把支付宝APP 看成一个虚拟的ATM 机,在这个虚拟的ATM 机里面,真实
+ATM 机具备的所有功能,包括存款,取款,查询余额,转账等等,都通过支付宝APP 这个程序来实现.
+同样地,NEMU 就是一个虚拟出来的计算机系统,物理计算机中的基本功能,在NEMU 中都是通过程序来实现的.
+要虚拟出一个计算机系统并没有你想象中的那么困难.我们可以把计算机看成由若干个硬件部件组成,这些部件
+之间相互协助,完成"运行程序"这件事情.在NEMU 中,每一个硬件部件都由一个程序相关的数据对象来模拟,例
+如变量,数组,结构体等;而对这些部件的操作则通过对相应数据对象的操作来模拟.例如NEMU 中使用数组来模
+拟内存,那么对这个数组进行读写则相当于对内存进行读写.
+我们可以把实现NEMU 的过程看成是开发一个支付宝APP.不同的是,支付宝具备的是真实ATM 机的功能,是
+用来交易的;而NEMU 具备的是物理计算机系统的功能,是用来执行程序的.因此我们说,NEMU 是一个用来执行其
+它程序的程序.
+你或许还对虚拟机和模拟器这两个相似的概念感到疑惑,毕竟它们都表示用程序的功能来实现某些东西.虚
+拟机就是用程序虚拟出来的机器;而模拟器的范围则更加广泛,可以用程序来模拟天体运动,大气环流,分子碰撞
+等等,然而这些模拟的对象并不是一个计算机系统.当我们用模拟器来模拟一个计算机系统的时候,它和虚拟机
+在本质上并没有太大的差异.所以我们说NEMU 是个x86 模拟器,或者说NEMU 是个x86 的虚拟机,其实可以认为是
+同一个意思:NEMU 是用程序来实现一个计算机系统的功能,并不是一个物理上的计算机.
+初识虚拟化
+假设你在Windows 中使用Docker 安装了一个GNU/Linux container,然后在container 中完成PA,通过NEMU
+运行Hello World 程序.在这样的情况下,尝试画出相应的层次图.
+嗯,事实上在Windows 中运行Docker container 的真实情况有点复杂,有兴趣的同学可以查找学习虚拟机和
+container 的区别.
+NEMU 的威力会让你感到吃惊!它不仅仅能运行Hello World 这样的小程序,在PA 的后期,你将会在NEMU 中
+运行仙剑奇侠传(很酷!%>_<%).完成PA 之后,你在程序设计课上对程序的认识会被彻底颠覆,你会觉得计算机不
+再是一个神秘的黑盒,甚至你会发现创造一个属于自己的计算机不再是遥不可及!
+让我们来开始这段激动人心的旅程吧!但请不要忘记:
+
+机器永远是对的
+
+未测试代码永远是错的
+
+RTFM
+开天辟地的故事
+先驱希望创造一个计算机的世界,并赋予它执行程序的使命.让我们一起来帮助他们,体验创世的乐趣.
+大家都上过程序设计课程,知道程序就是由代码和数据组成.例如一个求1+2+...+100 的程序,大家不费吹
+灰之力就可以写出一个程序来完成这件事情.不难理解,数据就是程序处理的对象,代码则描述了程序希望如何
+处理这些数据.先不说仙剑奇侠传这个庞然大物,为了执行哪怕最简单的程序,最简单的计算机又应该长什么样
+呢?
+为了执行程序,首先要解决的第一个问题,就是要把程序放在哪里.显然,我们不希望自己创造的计算机只能
+执行小程序.因此,我们需要一个足够大容量的部件,来放下各种各样的程序,这个部件就是存储器.于是,先驱创
+造了存储器,并把程序放在存储器中,等待着CPU 去执行.
+等等,CPU 是谁?你也许很早就听说过它了,不过现在还是让我们来重新介绍一下它吧.CPU 是先驱最伟大的
+创造,从它的中文名字"中央处理器"就看得出它被赋予了至高无上的荣耀:CPU 是负责处理数据的核心电路单元,
+也就是说,程序的执行全靠它了.但只有存储器的计算机还是不能进行计算.自然地,CPU 需要肩负起计算的重任,
+先驱为CPU 创造了运算器,这样就可以对数据进行各种处理了.如果觉得运算器太复杂,那就先来考虑一个加法
+器吧.
+先驱发现,有时候程序需要对同一个数据进行连续的处理.例如要计算1+2+...+100,就要对部分和sum 进行
+累加,如果每完成一次累加都需要把它写回存储器,然后又把它从存储器中读出来继续加,这样就太不方便了.同
+时天下也没有免费的午餐,存储器的大容量也是需要付出相应的代价的,那就是速度慢,这是先驱也无法违背的
+材料特性规律.于是先驱为CPU 创造了寄存器,可以让CPU 把正在处理中的数据暂时存放在其中.为了兼容x86,
+我们选择了一个稍微有点复杂的寄存器结构:
